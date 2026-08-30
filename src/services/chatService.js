@@ -5,101 +5,58 @@
  *
  * Flow:
  *   getVamananResponse(message, history)
- *     └─► tryGeminiApi()   — live AI when VITE_AI_API_KEY is set
+ *     └─► tryProxy()        — calls /api/chat (serverless proxy)
  *     └─► buildLocalReply() — in-character fallback, always works
  *
- * To enable real AI:
+ * The API key lives ONLY on the server (Vercel env vars).
+ * It is never in the frontend code or the git repo.
+ *
+ * To run locally with real AI:
  *   Create  vamanan-gpt/.env  with:
- *     VITE_AI_API_KEY=your_gemini_key
- *     VITE_AI_MODEL=gemini-3.6-flash        (optional, this is the default)
+ *     GEMINI_API_KEY=your_key_here
+ *   Then run both:  npm run dev  (Vite)  +  vercel dev  (proxy)
  *
- *   Get a free key: https://aistudio.google.com/apikey
- *   Then restart: npm run dev
- *
- * The Vamanan character/persona lives in:
- *   src/prompts/vamananPersona.js
+ * The Vamanan character/persona lives in two places:
+ *   - api/chat.js           (server-side, definitive)
+ *   - src/prompts/vamananPersona.js  (reference copy)
  * ─────────────────────────────────────────────────────────────────
  */
 
-import { VAMANAN_SYSTEM_PROMPT } from '../prompts/vamananPersona.js'
-
 // ─────────────────────────────────────────────────────────────────
-// CONFIG
-// ─────────────────────────────────────────────────────────────────
-
-const AI_KEY   = import.meta.env.VITE_AI_API_KEY ?? ''
-const AI_MODEL = import.meta.env.VITE_AI_MODEL   ?? 'gemini-3.6-flash'
-
-// ─────────────────────────────────────────────────────────────────
-// GEMINI NATIVE API
+// PROXY CALL  —  frontend → /api/chat → Gemini
+// The API key never touches the browser.
 // ─────────────────────────────────────────────────────────────────
 
 /**
- * Call the Gemini REST API (native format, not OpenAI shim).
- * Returns reply string, or null on any failure.
+ * Call our own /api/chat serverless proxy.
+ * Returns reply string, or null if the proxy is unavailable.
  *
  * @param {string} userMessage
  * @param {Array}  history  [{id, role:'user'|'bot', text, ...}]
  * @returns {Promise<string|null>}
  */
-async function tryGeminiApi(userMessage, history) {
-  if (!AI_KEY) return null
-
-  // Build conversation history in Gemini format
-  // Skip the decorative initial messages — only include real exchanges
-  const priorTurns = history
-    .filter(m => m.id !== 'init-user' && m.id !== 'init-bot')
-    .slice(-20) // last 10 exchanges for context
-    .map(m => ({
-      role:  m.role === 'user' ? 'user' : 'model',
-      parts: [{ text: m.text }],
-    }))
-
-  const requestBody = {
-    system_instruction: {
-      parts: [{ text: VAMANAN_SYSTEM_PROMPT }],
-    },
-    contents: [
-      ...priorTurns,
-      { role: 'user', parts: [{ text: userMessage }] },
-    ],
-    generationConfig: {
-      maxOutputTokens: 650,
-      temperature:     0.80,  // enough warmth for personality, grounded enough for accuracy
-      topP:            0.92,
-    },
-  }
-
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${AI_MODEL}:generateContent?key=${AI_KEY}`
-
+async function tryProxy(userMessage, history) {
   try {
-    const res  = await fetch(url, {
+    const res = await fetch('/api/chat', {
       method:  'POST',
       headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify(requestBody),
+      body:    JSON.stringify({ message: userMessage, history }),
     })
+
     const data = await res.json()
 
     if (!res.ok) {
-      const errMsg = data?.error?.message ?? JSON.stringify(data)
-      console.warn(`[VamananGPT] Gemini API ${res.status}:`, errMsg)
-      // Surface actionable errors directly in the chat
-      if (res.status === 403) return '⚠️ API key rejected. Please check VITE_AI_API_KEY in your .env file.'
-      if (res.status === 404) return `⚠️ Model not found. ${errMsg}`
-      return null // other errors → fall through to local engine
+      // 503 = key not configured on server yet → fall through silently
+      if (res.status === 503) return null
+      console.warn('[VamananGPT] Proxy error:', res.status, data?.error)
+      return null
     }
 
-    // Check for blocked / safety-filtered responses
-    const candidate = data?.candidates?.[0]
-    if (candidate?.finishReason === 'SAFETY') {
-      return 'Ah, aa vazhiyil njan nadakkilla ketto! 😅 Safe aayittum useful aayittum oru mattoru vazhi nokkan njan sahayikkam.'
-    }
-
-    const reply = candidate?.content?.parts?.[0]?.text?.trim()
-    return reply || null
+    return data?.reply?.trim() || null
 
   } catch (err) {
-    console.warn('[VamananGPT] Fetch error:', err.message)
+    // Network error or proxy not running (e.g. plain `npm run dev` without vercel dev)
+    console.warn('[VamananGPT] Proxy unreachable:', err.message)
     return null
   }
 }
@@ -591,9 +548,9 @@ function delay(ms) {
  * @returns {Promise<string>}    Vamanan's reply
  */
 export async function getVamananResponse(userMessage, history = []) {
-  // 1. Try Gemini API (uses the deep Vamanan persona prompt)
-  const aiReply = await tryGeminiApi(userMessage, history)
-  if (aiReply) return aiReply
+  // 1. Try the secure server-side proxy (key never in frontend)
+  const proxyReply = await tryProxy(userMessage, history)
+  if (proxyReply) return proxyReply
 
   // 2. Fall back to local in-character engine
   await delay(450 + Math.random() * 600)
