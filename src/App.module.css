@@ -1,0 +1,116 @@
+/* ── Root ── */
+.root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: #FFF4D6;
+  overflow-x: hidden;
+}
+
+/* ── Decorative background ── */
+.bgWrapper {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.bgSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Warm radial glows */
+.bgGlow1 {
+  position: absolute;
+  top: -10%;
+  left: -8%;
+  width: 50%;
+  height: 50%;
+  background: radial-gradient(circle, rgba(224,164,58,0.18) 0%, transparent 70%);
+  border-radius: 50%;
+}
+
+.bgGlow2 {
+  position: absolute;
+  bottom: -10%;
+  right: -8%;
+  width: 55%;
+  height: 55%;
+  background: radial-gradient(circle, rgba(224,164,58,0.15) 0%, transparent 70%);
+  border-radius: 50%;
+}
+
+/* ── Main content ── */
+.main {
+  flex: 1;
+  position: relative;
+  z-index: 1;
+  padding-bottom: 12px;
+}
+
+/* ── Character + Chatbot side-by-side ── */
+.contentRow {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 28px;
+  align-items: start;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 10px 36px 0;
+  width: 100%;
+}
+
+/* ── Bottom border ── */
+.bottomBorder {
+  position: relative;
+  z-index: 1;
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.borderSvg {
+  width: 100%;
+  height: 80px;
+  display: block;
+}
+
+.footerText {
+  background: #C98218;
+  color: #FFF4D6;
+  text-align: center;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  padding: 10px 16px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .contentRow {
+    grid-template-columns: 1fr 1.7fr;
+    gap: 18px;
+    padding: 10px 20px 0;
+  }
+}
+
+@media (max-width: 700px) {
+  .contentRow {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 10px 14px 0;
+    max-width: 500px;
+  }
+}
+
+@media (max-width: 480px) {
+  .contentRow {
+    padding: 8px 10px 0;
+  }
+}

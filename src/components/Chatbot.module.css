@@ -1,0 +1,396 @@
+/* ═══════════════════════════════════════════════
+   Chatbot Card — Vamanan GPT
+   Warm Kerala/Onam aesthetic, reference-matched
+   ═══════════════════════════════════════════════ */
+
+/* ── Card shell ── */
+.card {
+  width: clamp(320px, 92vw, 520px);
+  display: flex;
+  flex-direction: column;
+
+  background: #FFFCF0;
+  border: 2px solid rgba(160, 100, 10, 0.28);
+  border-radius: 24px;
+
+  /* layered shadow for depth, like the reference */
+  box-shadow:
+    0 2px  6px  rgba(40, 20, 5, 0.06),
+    0 8px  24px rgba(40, 20, 5, 0.11),
+    0 20px 48px rgba(40, 20, 5, 0.10);
+
+  overflow: hidden;
+
+  /* card fade-in on mount */
+  animation: fadeInUp 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* ── HEADER ── */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px 14px;
+  /* very slightly warmer than the card body */
+  background: linear-gradient(180deg, #FFF6DC 0%, #FFF2CC 100%);
+  flex-shrink: 0;
+}
+
+.headerLeft {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+/* ring around the avatar in the header */
+.headerAvatarWrap {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2.5px solid #C98218;
+  /* subtle warm glow */
+  box-shadow: 0 0 0 4px rgba(201, 130, 24, 0.12);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.headerInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.2;
+}
+
+.headerName {
+  font-family: 'Pacifico', 'Caveat', cursive;
+  font-size: 1.12rem;
+  color: #1A1208;
+  letter-spacing: 0.01em;
+}
+
+.headerSub {
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #B87A10;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* green pulse dot */
+.onlineDot {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #4CAF50;
+  animation: onlinePulse 2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+/* bot icon circle */
+.botIconWrap {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #FFF0CC;
+  border: 1.5px solid rgba(180, 120, 10, 0.30);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ── DIVIDER ── */
+.divider {
+  height: 1.5px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(180, 120, 10, 0.35) 25%,
+    rgba(180, 120, 10, 0.50) 50%,
+    rgba(180, 120, 10, 0.35) 75%,
+    transparent 100%
+  );
+  flex-shrink: 0;
+}
+
+/* ── MESSAGES AREA ── */
+.messages {
+  flex: 1;
+  min-height: 300px;
+  max-height: 380px;
+  overflow-y: auto;
+  padding: 18px 18px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  scroll-behavior: smooth;
+  background: #FFFCF0;
+}
+
+/* thin custom scrollbar */
+.messages::-webkit-scrollbar        { width: 4px; }
+.messages::-webkit-scrollbar-track  { background: transparent; }
+.messages::-webkit-scrollbar-thumb  {
+  background: rgba(180, 120, 10, 0.28);
+  border-radius: 4px;
+}
+
+/* ── MESSAGE ROW ── */
+.row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  animation: msgSlideIn 0.28s ease both;
+}
+
+/* bot message: avatar left → bubble right */
+.rowBot  { flex-direction: row; }
+
+/* user message: bubble left → avatar right */
+.rowUser { flex-direction: row-reverse; }
+
+/* ── AVATARS ── */
+.avatarUser {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.avatarBot {
+  border-radius: 50%;
+  border: 2px solid rgba(201, 130, 24, 0.5);
+  background: #F5E6B8;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+/* ── BUBBLE COLUMN ── */
+.bubbleCol {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 73%;
+  /* bot: align left */
+  align-items: flex-start;
+}
+
+/* user: align right */
+.bubbleColUser {
+  align-items: flex-end;
+}
+
+/* sender name label */
+.senderLabel {
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.67rem;
+  font-weight: 800;
+  color: #8A6640;
+  letter-spacing: 0.04em;
+  padding: 0 4px;
+  text-transform: uppercase;
+}
+
+/* ── BUBBLES ── */
+.bubble {
+  border-radius: 18px;
+  padding: 10px 15px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.905rem;
+  font-weight: 500;
+  line-height: 1.6;
+  color: #1A1208;
+  word-break: break-word;
+}
+
+/* Bot bubble — off-white with faint gold border */
+.bubbleBot {
+  background: #FFFDF5;
+  border: 1.5px solid rgba(180, 120, 10, 0.22);
+  border-bottom-left-radius: 4px;
+  box-shadow: 0 2px 8px rgba(40, 20, 5, 0.07);
+}
+
+/* User bubble — warm golden tint */
+.bubbleUser {
+  background: linear-gradient(135deg, #F5DFA0 0%, #ECC96A 100%);
+  border: 1.5px solid rgba(180, 110, 10, 0.28);
+  border-bottom-right-radius: 4px;
+  box-shadow: 0 2px 8px rgba(40, 20, 5, 0.09);
+}
+
+/* paragraph inside bubble */
+.msgLine {
+  margin: 2px 0;
+}
+
+/* ── TYPING INDICATOR ── */
+.typingBubble {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 11px 18px;
+  min-width: 60px;
+}
+
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #C98218;
+  animation: typingBounce 1.2s ease-in-out infinite;
+}
+
+/* ── INPUT ROW ── */
+.inputRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px 16px;
+  background: linear-gradient(180deg, #FFF6DC 0%, #FFF2CC 100%);
+  flex-shrink: 0;
+}
+
+/* pill input */
+.input {
+  flex: 1;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 22px;
+  border: 1.8px solid rgba(160, 100, 10, 0.35);
+  background: #FFFDF5;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: #1A1208;
+  outline: none;
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+
+.input::placeholder {
+  color: #B09060;
+  font-style: italic;
+}
+
+.input:focus {
+  border-color: #C98218;
+  box-shadow: 0 0 0 3px rgba(201, 130, 24, 0.14);
+}
+
+.input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* circular send button */
+.sendBtn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: linear-gradient(145deg, #E0A43A 0%, #B87A10 100%);
+  color: #FFFCF0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 3px 8px  rgba(180, 120, 10, 0.35),
+    0 1px 3px  rgba(180, 120, 10, 0.25);
+  transition:
+    transform    0.14s ease,
+    box-shadow   0.14s ease,
+    opacity      0.14s ease;
+}
+
+.sendBtn:hover:not(:disabled) {
+  transform: scale(1.07) translateY(-1px);
+  box-shadow:
+    0 5px 14px rgba(180, 120, 10, 0.45),
+    0 2px  5px rgba(180, 120, 10, 0.30);
+}
+
+.sendBtn:active:not(:disabled) {
+  transform: scale(0.94);
+  box-shadow: 0 2px 6px rgba(180, 120, 10, 0.3);
+}
+
+.sendBtn:disabled {
+  opacity: 0.40;
+  cursor: not-allowed;
+}
+
+.sendBtn:focus-visible {
+  outline: 3px solid #E0A43A;
+  outline-offset: 3px;
+}
+
+/* ══════════════════════════════
+   RESPONSIVE
+   ══════════════════════════════ */
+@media (max-width: 540px) {
+  .card {
+    border-radius: 20px;
+    width: 100%;
+  }
+
+  .messages {
+    min-height: 260px;
+    max-height: 340px;
+    padding: 14px 14px 8px;
+    gap: 12px;
+  }
+
+  .header {
+    padding: 13px 16px 12px;
+  }
+
+  .headerName {
+    font-size: 1rem;
+  }
+
+  .bubble {
+    font-size: 0.86rem;
+    padding: 9px 13px;
+  }
+
+  .bubbleCol {
+    max-width: 80%;
+  }
+
+  .inputRow {
+    padding: 11px 13px 14px;
+    gap: 8px;
+  }
+
+  .input {
+    height: 40px;
+    font-size: 0.84rem;
+    padding: 0 14px;
+  }
+
+  .sendBtn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .headerAvatarWrap {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+@media (max-width: 360px) {
+  .headerSub { display: none; }
+  .bubbleCol  { max-width: 85%; }
+}

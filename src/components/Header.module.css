@@ -1,0 +1,126 @@
+/* ── Header ── */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 40px;
+  background: rgba(255, 244, 214, 0.85);
+  backdrop-filter: blur(4px);
+  border-bottom: 2px solid rgba(224, 164, 58, 0.45);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 12px rgba(61, 42, 30, 0.08);
+}
+
+/* ── Left ── */
+.leftBrand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lampIcon {
+  flex-shrink: 0;
+}
+
+.leftText {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.tinkerhub {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 1.3rem;
+  color: #3D2A1E;
+  letter-spacing: 0.01em;
+}
+
+.tocH {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 600;
+  font-size: 0.78rem;
+  color: #C98218;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ── Right ── */
+.rightBrand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rightText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.25;
+}
+
+.instituteName {
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #5C3B1E;
+  letter-spacing: 0.03em;
+}
+
+.instituteNameBold {
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #3D2A1E;
+  letter-spacing: 0.02em;
+}
+
+.instituteTagline {
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 500;
+  color: #C98218;
+  letter-spacing: 0.05em;
+}
+
+.kolamCircle {
+  flex-shrink: 0;
+}
+
+/* ── Responsive ── */
+@media (max-width: 600px) {
+  .header {
+    padding: 10px 16px;
+  }
+
+  .tinkerhub {
+    font-size: 1.05rem;
+  }
+
+  .tocH {
+    font-size: 0.68rem;
+  }
+
+  .instituteName {
+    font-size: 0.6rem;
+  }
+
+  .instituteNameBold {
+    font-size: 0.75rem;
+  }
+
+  .instituteTagline {
+    font-size: 0.58rem;
+  }
+
+  .kolamCircle {
+    display: none;
+  }
+
+  .lampIcon svg {
+    width: 24px;
+    height: 29px;
+  }
+}
